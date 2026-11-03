@@ -1,3 +1,5 @@
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/H5L629ZHNX)
+
 # ps5-homeassistant
 
 Your jailbroken PS5 as a device in [Home Assistant](https://www.home-assistant.io/), from inside the console.
