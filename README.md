@@ -163,6 +163,15 @@ controller, or with your TV over HDMI-CEC.
 
 The device appears in Home Assistant under Settings, Devices and services, MQTT, as "PS5".
 
+Or write the config yourself: create `/data/ps5-homeassistant/config.json` on the console with the broker's details:
+
+```json
+{ "host": "192.168.1.10", "username": "ps5", "password": "..." }
+```
+
+`port` (default 1883), `interval` (5 to 300 seconds, default 10) and `power_actions` (default false) are optional.
+The local API only listens on the console (`127.0.0.1`), so the network cannot reach it.
+
 ## Security
 
 - **No TLS.** MQTT to the broker is plain, as is usual inside a home network. Keep the broker off the internet.
