@@ -52,7 +52,7 @@ static const entity ENTITIES[] = {
 	{ "binary_sensor", "signal", "ps5-signal",
 	  "\"device_class\":\"connectivity\",\"entity_category\":\"diagnostic\",\"payload_on\":true,\"payload_off\":false," VALUE("signal"), false, false, false },
 	{ "notify", "notify", "Notification",
-	  "\"icon\":\"mdi:message-text\",\"command_template\":\"{{ {'title': title, 'message': message} | tojson }}\"", false, false, false },
+	  "\"icon\":\"mdi:message-text\",\"command_template\":\"{{ {'message': value} | to_json }}\"", false, false, false },
 	{ "button", "beep", "Beep", "\"icon\":\"mdi:volume-high\",\"payload_press\":\"PRESS\"", true, false, false },
 	{ "button", "blink", "Blink the light", "\"icon\":\"mdi:lightbulb-on\",\"payload_press\":\"PRESS\"", true, false, false },
 	{ "select", "colour", "Light colour", "\"icon\":\"mdi:palette\",\"optimistic\":true", true, false, false },
@@ -308,7 +308,8 @@ static bool valid_text(const unsigned char* s, size_t len)
 	return true;
 }
 
-/* A JSON string member's text with the common escapes decoded (\\" \\\\ \\n \\/; \\u is refused), validated. */
+/* A JSON string member's text with the common escapes decoded (\\" \\\\ \\n \\/, \\t as a space, \\r dropped; \\u is
+   refused), validated. */
 static bool take_text(const json_node* n, char* out, size_t cap)
 {
 	if (n->type != JSON_STRING) return false;
@@ -318,7 +319,8 @@ static bool take_text(const json_node* n, char* out, size_t cap)
 		if (c == '\\') {
 			if (++i >= n->length) return false;
 			char e = n->text[i];
-			c = e == 'n' ? '\n' : (e == '"' || e == '\\' || e == '/') ? e : 0;
+			if (e == 'r') continue;
+			c = e == 'n' ? '\n' : e == 't' ? ' ' : (e == '"' || e == '\\' || e == '/') ? e : 0;
 			if (c == 0) return false;
 		}
 		if (j + 1 >= cap) return false;
@@ -340,7 +342,8 @@ command discovery_command(const char* id, const char* topic, size_t topic_len, c
 	size_t action_len = topic_len - (size_t)n;
 #define ACTION(text) (action_len == strlen(text) && strncmp(action, text, action_len) == 0)
 	if (ACTION("notify")) {
-		/* {"title": ..., "message": ...} from Home Assistant's command template, or plain text. */
+		/* {"message": ...} from Home Assistant's command template; a direct publisher may add "title" or send plain
+		   text. */
 		if (payload_len > 0 && payload[0] == '{') {
 			static json_document doc;
 			if (!json_parse(&doc, (const char*)payload, payload_len) || doc.nodes[0].type != JSON_OBJECT) return c;
