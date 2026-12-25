@@ -222,6 +222,8 @@ static void test_discovery(void)
 			       strstr(storage, "\"event_types\":[\"bronze\",\"silver\",\"gold\",\"platinum\"]") &&
 			       strstr(storage, "command_topic") == NULL);
 		events_found += strncmp(topic, "homeassistant/event/", 20) == 0;
+		if (strstr(topic, "/notify/config"))
+			ok("discovery: notify sends the message as plain text", strstr(storage, "command_template") == NULL);
 	}
 	ok("discovery: four event entities", events_found == 4);
 

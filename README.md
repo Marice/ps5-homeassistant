@@ -39,20 +39,30 @@ unavailable, and it comes back after waking.
 
 ## A notification on the TV
 
-A notification starts with a beep (when ps5-signal runs), then shows the title, the message and Home Assistant's
-icon. Emoji work.
+A notification starts with a beep (when ps5-signal runs), then shows the title "Home Assistant", the message and
+Home Assistant's icon. Emoji work.
 
 ```yaml
 action: notify.send_message
 target:
   entity_id: notify.ps5_notification
 data:
-  title: Front door
   message: "🔔 Someone is at the door"
 ```
 
-Without a title the notification says "Home Assistant". Messages are limited to 256 bytes, and to one every
-2 seconds.
+Messages are limited to 256 bytes, and to one every 2 seconds.
+
+`notify.send_message` cannot pass a title to an MQTT notify entity. For a title of your own (up to 64 bytes),
+publish to the [notify topic](#topics):
+
+```yaml
+action: mqtt.publish
+data:
+  topic: ps5/<id>/command/notify
+  payload: '{"title": "Front door", "message": "🔔 Someone is at the door"}'
+```
+
+The topic takes plain text or JSON, so a message that starts with `{` is read as JSON.
 
 The icon is fetched once from your own Home Assistant (`http://<broker host>:8123/static/icons/favicon-192x192.png`),
 so it is not shipped with the payload. When that fails, the notification shows without it.

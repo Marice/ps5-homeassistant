@@ -9,6 +9,10 @@ All notable changes to this project are documented here. The format is based on
 ### Changed
 - README: an example `config.json` for setting the broker without Signal Companion.
 
+### Fixed
+- Every `notify.send_message` to the console failed with a `TemplateError` in Home Assistant: the notify entity's
+  command template used a title, which MQTT notify does not pass to it. The message is now sent as plain text.
+
 ## [v0.3.0] - 2026-10-23
 
 ### Added

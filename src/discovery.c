@@ -51,8 +51,7 @@ static const entity ENTITIES[] = {
 	  "\"device_class\":\"connectivity\",\"entity_category\":\"diagnostic\",\"payload_on\":true,\"payload_off\":false," VALUE("exporter"), false, false, false },
 	{ "binary_sensor", "signal", "ps5-signal",
 	  "\"device_class\":\"connectivity\",\"entity_category\":\"diagnostic\",\"payload_on\":true,\"payload_off\":false," VALUE("signal"), false, false, false },
-	{ "notify", "notify", "Notification",
-	  "\"icon\":\"mdi:message-text\",\"command_template\":\"{{ {'title': title, 'message': message} | tojson }}\"", false, false, false },
+	{ "notify", "notify", "Notification", "\"icon\":\"mdi:message-text\"", false, false, false },
 	{ "button", "beep", "Beep", "\"icon\":\"mdi:volume-high\",\"payload_press\":\"PRESS\"", true, false, false },
 	{ "button", "blink", "Blink the light", "\"icon\":\"mdi:lightbulb-on\",\"payload_press\":\"PRESS\"", true, false, false },
 	{ "select", "colour", "Light colour", "\"icon\":\"mdi:palette\",\"optimistic\":true", true, false, false },
@@ -340,7 +339,7 @@ command discovery_command(const char* id, const char* topic, size_t topic_len, c
 	size_t action_len = topic_len - (size_t)n;
 #define ACTION(text) (action_len == strlen(text) && strncmp(action, text, action_len) == 0)
 	if (ACTION("notify")) {
-		/* {"title": ..., "message": ...} from Home Assistant's command template, or plain text. */
+		/* Plain text from Home Assistant's notify entity, or {"title": ..., "message": ...} published to the topic. */
 		if (payload_len > 0 && payload[0] == '{') {
 			static json_document doc;
 			if (!json_parse(&doc, (const char*)payload, payload_len) || doc.nodes[0].type != JSON_OBJECT) return c;
