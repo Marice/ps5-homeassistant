@@ -212,7 +212,7 @@ static void test_discovery(void)
 	ok("discovery: both removed with power actions off", emptied == 2);
 	ok("discovery: the other entities do not depend on it", others_kept);
 
-	int events_found = 0;
+	int events_found = 0, notify_template = 0;
 	for (int i = 0; i < discovery_count(); i++) {
 		buf_init(&b, storage, sizeof(storage));
 		discovery_message(i, "aabbccddeeff", &r, true, "0.1.0", topic, sizeof(topic), &b);
@@ -223,9 +223,10 @@ static void test_discovery(void)
 			       strstr(storage, "command_topic") == NULL);
 		events_found += strncmp(topic, "homeassistant/event/", 20) == 0;
 		if (strstr(topic, "/notify/config"))
-			ok("discovery: notify sends the message as plain text", strstr(storage, "command_template") == NULL);
+			notify_template = strstr(storage, "\"command_template\":\"{{ {'message': value} | to_json }}\"") != NULL;
 	}
 	ok("discovery: four event entities", events_found == 4);
+	ok("discovery: notify wraps the message in JSON", notify_template);
 
 	buf_init(&b, storage, sizeof(storage));
 	discovery_state(&r, &b);
