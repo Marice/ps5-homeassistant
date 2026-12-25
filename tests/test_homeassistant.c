@@ -263,6 +263,12 @@ static void test_commands(void)
 	c = cmd("ps5/aabbccddeeff/command/notify", "{\"title\":\"Deurbel\",\"message\":\"Er staat iemand\\nvoor de deur\"}");
 	ok("notify: JSON with a title", c.kind == COMMAND_NOTIFY && strcmp(c.title, "Deurbel") == 0 &&
 	                                   strcmp(c.text, "Er staat iemand\nvoor de deur") == 0);
+	c = cmd("ps5/aabbccddeeff/command/notify", "{\"message\":\"{a} \\\"b\\\" C:\\\\d \xF0\x9F\x94\x94\"}");
+	ok("notify: escaped quotes, a backslash and an emoji",
+	   c.kind == COMMAND_NOTIFY && strcmp(c.text, "{a} \"b\" C:\\d \xF0\x9F\x94\x94") == 0);
+	c = cmd("ps5/aabbccddeeff/command/notify", "{\"message\":\"a\\tb\\r\\nc\"}");
+	ok("notify: a tab becomes a space, a carriage return is dropped",
+	   c.kind == COMMAND_NOTIFY && strcmp(c.text, "a b\nc") == 0);
 	c = cmd("ps5/aabbccddeeff/command/notify", "{\"title\":null,\"message\":\"No title\"}");
 	ok("notify: JSON without a title", c.kind == COMMAND_NOTIFY && c.title[0] == 0 && strcmp(c.text, "No title") == 0);
 	ok("notify: JSON without a message refused", cmd("ps5/aabbccddeeff/command/notify", "{\"title\":\"x\"}").kind == COMMAND_NONE);

@@ -11,7 +11,9 @@ All notable changes to this project are documented here. The format is based on
 
 ### Fixed
 - Every `notify.send_message` to the console failed with a `TemplateError` in Home Assistant: the notify entity's
-  command template used `title` and `message`, and MQTT notify passes it only `value`.
+  command template used `title` and `message`, and MQTT notify passes the message only as `value`.
+- A tab or a carriage return in a JSON message dropped the whole notification. The tab now shows as a space, and
+  the carriage return is removed.
 
 ## [v0.3.0] - 2026-10-23
 

@@ -308,7 +308,8 @@ static bool valid_text(const unsigned char* s, size_t len)
 	return true;
 }
 
-/* A JSON string member's text with the common escapes decoded (\\" \\\\ \\n \\/; \\u is refused), validated. */
+/* A JSON string member's text with the common escapes decoded (\\" \\\\ \\n \\/, \\t as a space, \\r dropped; \\u is
+   refused), validated. */
 static bool take_text(const json_node* n, char* out, size_t cap)
 {
 	if (n->type != JSON_STRING) return false;
@@ -318,7 +319,8 @@ static bool take_text(const json_node* n, char* out, size_t cap)
 		if (c == '\\') {
 			if (++i >= n->length) return false;
 			char e = n->text[i];
-			c = e == 'n' ? '\n' : (e == '"' || e == '\\' || e == '/') ? e : 0;
+			if (e == 'r') continue;
+			c = e == 'n' ? '\n' : e == 't' ? ' ' : (e == '"' || e == '\\' || e == '/') ? e : 0;
 			if (c == 0) return false;
 		}
 		if (j + 1 >= cap) return false;

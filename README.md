@@ -50,10 +50,11 @@ data:
   message: "🔔 Someone is at the door"
 ```
 
-Messages are limited to 256 bytes, without tabs or carriage returns, and to one every 2 seconds.
+Messages are limited to 256 bytes, and to one every 2 seconds. A tab shows as a space and a carriage return is
+removed. In a test, the popup showed only the start of a two-line message.
 
-`notify.send_message` cannot pass a title to an MQTT notify entity. For a title of your own (up to 64 bytes),
-publish to the [notify topic](#topics):
+`notify.send_message` cannot pass a title to an MQTT notify entity. For a title of your own, publish to the
+[notify topic](#topics):
 
 ```yaml
 action: mqtt.publish
@@ -62,8 +63,12 @@ data:
   payload: '{"title": "Front door", "message": "🔔 Someone is at the door"}'
 ```
 
-The topic takes plain text or JSON. Published there directly, text that starts with `{` is read as JSON;
-`notify.send_message` delivers it as written.
+A title over 64 bytes drops the whole notification. If a template builds the JSON, use `to_json`: the console
+refuses `\u` escapes, which `tojson` writes for emoji and apostrophes, and Python's `json.dumps` writes for
+non-ASCII text by default.
+
+The topic takes plain text or JSON. Published there directly, text that starts with `{` is read as JSON, and plain
+text cannot contain tabs or carriage returns. `notify.send_message` delivers a leading `{` as written.
 
 The icon is fetched once from your own Home Assistant (`http://<broker host>:8123/static/icons/favicon-192x192.png`),
 so it is not shipped with the payload. When that fails, the notification shows without it.
